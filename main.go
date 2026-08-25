@@ -34,7 +34,8 @@ func maximum(data []int) int {
 	if len(data) == 0 {
 		fmt.Println("data length is not suitable for this func, data lenght: ", len(data))
 		return 0
-	} else if len(data) == 1 {
+	}
+	if len(data) == 1 {
 		return data[0]
 	}
 
@@ -54,13 +55,13 @@ func maxChunks(data []int) int {
 	if len(data) == 0 {
 		fmt.Println("data length is not suitable for this func, data lenght: ", len(data))
 		return 0
-	} else if len(data) == 1 {
+	}
+	if len(data) == 1 {
 		return data[0]
 	}
 
 	var wg sync.WaitGroup
-	var mu sync.Mutex
-	var slMaxNum []int
+	slMaxNum := make([]int, CHUNKS)
 
 	for i := 0; i < CHUNKS; i++ {
 		slSize := len(data) / CHUNKS
@@ -77,28 +78,14 @@ func maxChunks(data []int) int {
 		go func(data []int) {
 			defer wg.Done()
 
-			max := 0
+			max := maximum(data)
 
-			for _, num := range data {
-				if num > max {
-					max = num
-				}
-			}
-
-			mu.Lock()
-			slMaxNum = append(slMaxNum, max)
-			mu.Unlock()
+			slMaxNum[i] = max
 		}(dataSl)
 	}
 	wg.Wait()
 
-	var maxNum int
-
-	for _, num := range slMaxNum {
-		if num > maxNum {
-			maxNum = num
-		}
-	}
+	maxNum := maximum(slMaxNum)
 
 	return maxNum
 }
